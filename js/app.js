@@ -164,6 +164,8 @@ function ir(nombre){
     E.pantalla = nombre;
     window.scrollTo({ top:0, behavior:'instant' });
     sincronizarPasos();
+    if (nombre === 'paso1') pintarGrid1();
+    if (nombre === 'paso3') actualizarEtiqueta();
     animarPantalla(proxima);
     setTimeout(() => proxima.classList.remove('entering'), 950);
   };
@@ -333,25 +335,49 @@ function pintarFinal(){
   $('#finalTraits').innerHTML = f.caracter.map((t, k) =>
     `<span class="trait" style="animation-delay:${(k * .07 + .2).toFixed(2)}s">${t}</span>`).join('');
   const extras = E.extra.map(ing);
-  const envase = E.genero === 'mujer' ? 'dama.png' : 'varon.png';
   $('#extrasBlock').hidden = extras.length === 0;
   $('#extraVials').innerHTML = extras.map(i => `
     <article class="extra-vial">
-      <img src="img/${envase}" alt="Envase MANTARO para ${i.nombre}">
       <span><strong>${i.nombre}</strong><small>Envase individual · sin mezclar</small></span>
     </article>`).join('');
 }
 
 /* etiqueta en vivo */
+function actualizarEtiqueta(){
+  const elementos = E.principal.map(id => ing(id).nombre).join(' · ') || 'Tus ingredientes';
+  const elElements = $('#labelElements');
+  if (elElements) elElements.textContent = elementos;
+
+  const hoy = new Date();
+  const fechaStr = String(hoy.getDate()).padStart(2,'0') + '/' + String(hoy.getMonth()+1).padStart(2,'0') + '/' + hoy.getFullYear();
+  const elFecha = $('#labelDate');
+  if (elFecha) elFecha.textContent = fechaStr;
+
+  const valName = $('#fragName') ? $('#fragName').value.trim() : '';
+  const elName = $('#labelName');
+  if (elName) elName.textContent = (valName || E.etiqueta.nombre || 'NOMBRE DE TU FRAGANCIA').toUpperCase();
+
+  const valCreator = $('#fragCreator') ? $('#fragCreator').value.trim() : '';
+  const elCreator = $('#labelCreator');
+  if (elCreator) elCreator.textContent = valCreator || E.etiqueta.creador || 'Tu nombre (opcional)';
+
+  const valDed = $('#fragDedication') ? $('#fragDedication').value.trim() : '';
+  const elDed = $('#labelDedication');
+  if (elDed) elDed.textContent = valDed || E.etiqueta.dedicatoria || 'datos de tu preferencia';
+}
+
 const camposEtiqueta = [
-  ['fragName','fragCount','labelName','TU NOMBRE'],
-  ['fragCreator','creatorCount','labelCreator','Tu nombre'],
-  ['fragDedication','dedicationCount','labelDedication','Tu dedicatoria']
+  ['fragName','fragCount','labelName','NOMBRE DE TU FRAGANCIA', true],
+  ['fragCreator','creatorCount','labelCreator','Tu nombre (opcional)', false],
+  ['fragDedication','dedicationCount','labelDedication','datos de tu preferencia', false]
 ];
-camposEtiqueta.forEach(([campo, contador, destino, respaldo]) => {
-  $(`#${campo}`).addEventListener('input', e => {
+camposEtiqueta.forEach(([campo, contador, destino, respaldo, mayus]) => {
+  const el = $(`#${campo}`);
+  if (!el) return;
+  el.addEventListener('input', e => {
     $(`#${contador}`).textContent = e.target.value.length;
-    $(`#${destino}`).textContent = e.target.value.trim() || respaldo;
+    const txt = e.target.value.trim();
+    $(`#${destino}`).textContent = txt ? (mayus ? txt.toUpperCase() : txt) : respaldo;
     e.target.classList.remove('field-error');
   });
 });
@@ -520,10 +546,11 @@ $('#restart').addEventListener('click', () => {
   E.principal = []; E.extra = [];
   E.volumen = { ml:50, mult:1 };
   E.etiqueta = { nombre:'', creador:'', dedicatoria:'' };
-  camposEtiqueta.forEach(([campo, contador]) => { $(`#${campo}`).value = ''; $(`#${contador}`).textContent = '0'; });
-  $('#labelName').textContent = 'TU NOMBRE';
-  $('#labelCreator').textContent = 'Tu nombre';
-  $('#labelDedication').textContent = 'Tu dedicatoria';
+  camposEtiqueta.forEach(([campo, contador]) => {
+    const el = $(`#${campo}`); if (el) el.value = '';
+    const cnt = $(`#${contador}`); if (cnt) cnt.textContent = '0';
+  });
+  actualizarEtiqueta();
   refrescarFrasco();
   ir('genero');
 });
@@ -642,6 +669,7 @@ window.addEventListener('scroll', () => {
   pintarBolsa();
   pintarGrid1();
   refrescarFrasco();
+  actualizarEtiqueta();
   sincronizarPasos();
 
   $$('.reveal').forEach(el => observador.observe(el));

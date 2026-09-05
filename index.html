@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Jost:wght@200;300;400;500&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=9">
+<link rel="stylesheet" href="css/styles.css?v=10">
 </head>
 <body class="is-loading">
 
@@ -233,15 +233,29 @@
 
   <div class="personaliza">
     <div class="label-preview">
-      <div class="bottle-stage">
-        <img src="img/perfine_sin_fondo.png" alt="Frasco MANTARO de 50 ml">
-        <div class="label-live" aria-hidden="true">
-          <strong id="labelName">TU NOMBRE</strong>
-          <span>50ml&nbsp;&nbsp;1,7 FL.OZ.</span>
-          <span class="label-type">eau de parfum / vaporisateur<br>natural spray</span>
-          <span>Created by: <b id="labelCreator">Tu nombre</b></span>
-          <span>For: <b id="labelDedication">Tu dedicatoria</b></span>
-          <small>Hand made - <b>MANTARO</b> - Lima Perú</small>
+      <div class="label-card" aria-hidden="true">
+        <div class="lc-row lc-head">
+          <strong id="labelName">NOMBRE DE TU FRAGANCIA</strong>
+          <span class="lc-vol">50ml&nbsp;&nbsp;1,7 FL.OZ.</span>
+        </div>
+        <div class="lc-row lc-type">
+          <span>eau de parfum / vaporisateur</span>
+          <span>natural spray</span>
+        </div>
+        <div class="lc-row lc-item">
+          <span class="lc-label">Create by:</span>
+          <span class="lc-value" id="labelCreator">Tu nombre (opcional)</span>
+        </div>
+        <div class="lc-row lc-item">
+          <span class="lc-label">Elementos:</span>
+          <span class="lc-value" id="labelElements">Tus ingredientes</span>
+        </div>
+        <div class="lc-row lc-item">
+          <span class="lc-label">For:</span>
+          <span class="lc-value" id="labelDedication">datos de tu preferencia</span>
+        </div>
+        <div class="lc-row lc-foot">
+          <span>Hand made &nbsp;-&nbsp; <strong>MANTARO</strong> &nbsp;-&nbsp; <span id="labelDate">fecha de realización</span> &nbsp;-&nbsp; Lima Perú</span>
         </div>
       </div>
     </div>
@@ -367,6 +381,6 @@
 
 <script src="js/data.js?v=3"></script>
 <script src="js/flacon.js?v=4"></script>
-<script src="js/app.js?v=14"></script>
+<script src="js/app.js?v=15"></script>
 </body>
 </html>
