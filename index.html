@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Jost:wght@200;300;400;500&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=10">
+<link rel="stylesheet" href="css/styles.css?v=11">
 </head>
 <body class="is-loading">
 
@@ -98,7 +98,7 @@
       <h2 class="display split" data-split="lines">Ingredientes<br>que inspiran</h2>
       <span class="rule" aria-hidden="true"></span>
       <p class="kicker">Descubre las materias primas<br>de nuestras fragancias</p>
-      <button class="btn btn-text" data-go="paso1">
+      <button class="btn btn-text" data-go="genero">
         <span>Explorar</span>
         <svg class="arrow" viewBox="0 0 30 10" fill="none" aria-hidden="true"><path d="M0 5h27M23 1l4.5 4-4.5 4" stroke="currentColor" stroke-width="1"/></svg>
       </button>
@@ -155,9 +155,41 @@
 <!-- ═══════════════════════════════════════════════════════════
      PANTALLA · PASO 1
      ═══════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="presentacion">
+  <div class="screen-top">
+    <button class="btn btn-back" data-go="genero"><span>← Volver</span></button>
+    <span class="who" id="presentationWho">Hombre</span>
+  </div>
+  <p class="eyebrow">Dos formas de vivir tu esencia</p>
+  <h2 class="display split" data-split="chars">Elige tu presentación</h2>
+  <p class="lede">Tu perfume personalizado, solo o con el kit completo.</p>
+  <div class="presentation-grid">
+    <button class="presentation-card" data-presentation="perfume" type="button">
+      <img src="img/solo-perfume.jpeg" alt="Perfume MANTARO de 50 ml en su caja de presentación" width="1254" height="1254">
+      <span class="presentation-body">
+        <span class="presentation-name">Solo perfume</span>
+        <span class="presentation-desc">Tu fragancia personalizada de 50 ml, sin esencias extra.</span>
+        <span class="launch-label">Precio de lanzamiento</span>
+        <span class="presentation-price"><del>S/120</del> <strong>S/100</strong></span>
+        <span class="pill">Elegir solo perfume →</span>
+      </span>
+    </button>
+    <button class="presentation-card" data-presentation="kit" type="button">
+      <img src="img/kit-completo.jpeg" alt="Kit completo MANTARO con perfume, frascos y accesorios" width="1254" height="1254">
+      <span class="presentation-body">
+        <span class="presentation-name">Kit completo</span>
+        <span class="presentation-desc">Tu perfume de 50 ml, hasta 2 esencias extra y los accesorios del kit.</span>
+        <span class="launch-label">Precio de lanzamiento · 20% de descuento</span>
+        <span class="presentation-price"><del>S/150</del> <strong>S/120</strong></span>
+        <span class="pill">Elegir kit completo →</span>
+      </span>
+    </button>
+  </div>
+</section>
+
 <section class="screen" data-screen="paso1">
   <div class="screen-top">
-    <button class="btn btn-back" data-go="genero">
+    <button class="btn btn-back" data-go="presentacion">
       <svg class="arrow arrow-l" viewBox="0 0 30 10" fill="none"><path d="M30 5H3M7 1 2.5 5 7 9" stroke="currentColor" stroke-width="1"/></svg>
       <span>Volver</span>
     </button>
@@ -171,7 +203,7 @@
   <div class="grid" id="grid1"></div>
 
   <div class="screen-foot screen-foot-split">
-    <button class="btn btn-back" data-go="genero">
+    <button class="btn btn-back" data-go="presentacion">
       <svg class="arrow arrow-l" viewBox="0 0 30 10" fill="none"><path d="M30 5H3M7 1 2.5 5 7 9" stroke="currentColor" stroke-width="1"/></svg>
       <span>Volver</span>
     </button>
@@ -299,7 +331,7 @@
 
   <div class="final">
     <div class="final-flacon">
-      <img src="img/perfine_sin_fondo.png" alt="Frasco personalizado MANTARO de 50 ml">
+      <img id="finalProductImage" class="product-photo" src="img/solo-perfume.jpeg" alt="Perfume MANTARO de 50 ml">
     </div>
 
     <div class="final-info">
@@ -324,6 +356,11 @@
       </div>
 
       <div class="buy">
+        <div class="product-summary">
+          <p id="finalPresentation"></p>
+          <span class="launch-label">Precio de lanzamiento</span>
+          <p class="presentation-price"><del id="finalNormalPrice"></del> <strong id="finalPrice"></strong></p>
+        </div>
         <label class="request-field" for="requestPhone">
           <span>Número de contacto *</span>
           <input id="requestPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej. +51 999 888 777" required>
@@ -361,6 +398,7 @@
   </header>
   <div class="drawer-body" id="drawerBody"></div>
   <footer class="drawer-foot">
+    <p class="bag-total"><span>Total</span><strong id="bagTotal">S/0.00</strong></p>
     <div class="checkout-form">
       <label class="cf-field">
         <span>Tu nombre *</span>
@@ -381,6 +419,6 @@
 
 <script src="js/data.js?v=3"></script>
 <script src="js/flacon.js?v=4"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/app.js?v=16"></script>
 </body>
 </html>

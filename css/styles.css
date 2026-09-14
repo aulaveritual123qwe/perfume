@@ -442,6 +442,34 @@ body.ready .curtain{ transform:translateY(-101%); visibility:hidden; }
 .inspira-count i{ font-style:normal; color:var(--tinta-3); font-size:9px; }
 
 /* ══════════ ¿PARA QUIÉN? ══════════ */
+.presentation-grid{
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(20px,3vw,40px); max-width:960px; margin:40px auto 0;
+}
+.presentation-card{
+  padding:0; text-align:left; overflow:hidden; border:1px solid var(--linea);
+  background:var(--espresso-2); transition:border-color .25s, transform .25s;
+}
+.presentation-card:hover{ border-color:var(--arena); transform:translateY(-4px); }
+.presentation-card > img{ display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; }
+.presentation-body{ display:flex; flex-direction:column; align-items:flex-start; padding:clamp(20px,3vw,32px); }
+.presentation-name{ font-family:var(--serif); font-size:clamp(30px,3vw,42px); line-height:1.15; }
+.presentation-desc{ color:var(--tinta-2); margin:12px 0 22px; min-height:3.3em; }
+.launch-label{ font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--arena); }
+.presentation-price{ display:flex; align-items:center; gap:14px; margin:8px 0 22px; }
+.presentation-price del{ color:var(--tinta-2); font-size:16px; }
+.presentation-price strong{ font-weight:400; font-size:30px; }
+.presentation-card:hover .pill{ background:var(--crema); color:var(--espresso); }
+.product-summary{ margin-bottom:24px; }
+.product-summary > p:first-child{ font-family:var(--serif); font-size:28px; margin:0 0 8px; }
+.bag-total{ display:flex; justify-content:space-between; margin:0 0 20px; }
+.bi-price{ display:block; margin-top:6px; font-weight:400; }
+.final-flacon img.product-photo{ height:auto; border:1px solid var(--linea); }
+@media(max-width:600px){
+  .presentation-grid{ grid-template-columns:1fr; }
+  .presentation-desc{ min-height:0; }
+}
+
 .gender-grid{
   display:grid; grid-template-columns:repeat(2,1fr);
   gap:clamp(14px,2.2vw,30px); margin-top:clamp(36px,5vw,62px);

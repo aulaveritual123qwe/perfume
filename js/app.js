@@ -15,6 +15,7 @@ const guardar = {
 const E = {
   pantalla: 'home',
   genero: 'hombre',
+  presentacion: null,
   principal: [],                 // hasta 3
   extra: [],                     // hasta 2
   volumen: { ml:50, mult:1 },
@@ -24,6 +25,15 @@ const E = {
 
 const MAX_PRINCIPAL = 3;
 const MAX_EXTRA = 2;
+const PRESENTACIONES = {
+  perfume: { nombre:'Solo perfume', normal:120, precio:100, foto:'solo-perfume.jpeg' },
+  kit: { nombre:'Kit completo', normal:150, precio:120, foto:'kit-completo.jpeg' }
+};
+const soles = valor => `S/${valor.toFixed(2)}`;
+const esKit = () => E.presentacion === 'kit';
+const productoBolsa = i => PRESENTACIONES[i.presentacion] || PRESENTACIONES.kit;
+const precioBolsa = i => Number.isFinite(i.precio) ? i.precio : productoBolsa(i).precio;
+const totalBolsa = () => E.bolsa.reduce((total, i) => total + precioBolsa(i), 0);
 
 /* ── destino de los pedidos ──────────────────────────────────────
    WHATSAPP_NUMERO: sólo dígitos con código de país, sin "+" ni espacios
@@ -151,9 +161,9 @@ function animarPantalla(sec){
 
 /* ══════════ NAVEGACIÓN ENTRE PANTALLAS ══════════ */
 
-const PASO = { paso1:1, paso2:2, paso3:3, resultado:3 };
-
 function ir(nombre){
+  if (['paso1','paso2','paso3','resultado'].includes(nombre) && !E.presentacion) nombre = 'genero';
+  if (nombre === 'paso2' && !esKit()) nombre = 'paso1';
   const actual = $('.screen.is-active');
   const proxima = $(`[data-screen="${nombre}"]`);
   if (!proxima || actual === proxima) return;
@@ -176,16 +186,24 @@ function ir(nombre){
 }
 
 function sincronizarPasos(){
-  const paso = PASO[E.pantalla];
+  const orden = esKit() ? ['paso1','paso2','paso3'] : ['paso1','paso3'];
+  const paso = orden.indexOf(E.pantalla === 'resultado' ? 'paso3' : E.pantalla) + 1;
   const barra = $('#stepbar');
   barra.hidden = !paso;
   if (!paso) return;
   $$('.steps li').forEach(li => {
-    const n = +li.dataset.step;
+    const pantalla = `paso${li.dataset.step}`;
+    const n = orden.indexOf(pantalla) + 1;
+    li.hidden = !n;
+    $('.s-label', li).textContent = `${n}. ${{paso1:'Esencia principal',paso2:'Esencias extra',paso3:'Tu esencia'}[pantalla]}`;
     li.classList.toggle('on', n === paso);
     li.classList.toggle('done', n < paso);
   });
-  $('#stepsFill').style.width = ((paso - 1) / 2 * 100) + '%';
+  $('#stepsFill').style.width = ((paso - 1) / (orden.length - 1) * 100) + '%';
+  orden.forEach((pantalla, i) => {
+    $(`[data-screen="${pantalla}"] > .eyebrow`).textContent = `Paso ${i + 1} de ${orden.length}`;
+  });
+  $$('[data-screen="paso3"] [data-go]').forEach(b => b.dataset.go = esKit() ? 'paso2' : 'paso1');
   ['#who1','#who2','#who3','#whoResult'].forEach(s => {
     const el = $(s); if (el) el.textContent = E.genero === 'hombre' ? 'Hombre' : 'Mujer';
   });
@@ -319,6 +337,12 @@ function refrescarFrasco(){
 function pintarFinal(){
   const f = formula();
   if (f.vacia) return;
+  const producto = PRESENTACIONES[E.presentacion];
+  $('#finalPresentation').textContent = producto.nombre;
+  $('#finalPrice').textContent = soles(producto.precio);
+  $('#finalNormalPrice').textContent = soles(producto.normal);
+  $('#finalProductImage').src = `img/${producto.foto}`;
+  $('#finalProductImage').alt = `${producto.nombre} MANTARO`;
 
   const nombrePersonal = E.etiqueta.nombre || f.nombre;
   $('#finalName').textContent = nombrePersonal;
@@ -334,7 +358,7 @@ function pintarFinal(){
   });
   $('#finalTraits').innerHTML = f.caracter.map((t, k) =>
     `<span class="trait" style="animation-delay:${(k * .07 + .2).toFixed(2)}s">${t}</span>`).join('');
-  const extras = E.extra.map(ing);
+  const extras = esKit() ? E.extra.map(ing) : [];
   $('#extrasBlock').hidden = extras.length === 0;
   $('#extraVials').innerHTML = extras.map(i => `
     <article class="extra-vial">
@@ -410,7 +434,8 @@ function pintarBolsa(){
         <span class="bag-thumb" style="--c1:${Flacon.aclarar(i.color,.3)};--c2:${Flacon.aclarar(i.color,-.42)}"></span>
         <span>
           <span class="bi-name">${i.nombre}</span>
-          <span class="bi-meta">${i.ml} ml</span>
+          <span class="bi-meta">${productoBolsa(i).nombre} · ${i.ml} ml</span>
+          <span class="bi-price">${soles(precioBolsa(i))}</span>
           <span class="bi-notes">${i.notas}</span>
         </span>
         <span class="bi-right"><button class="bi-rm" data-rm="${i.id}">Quitar</button></span>
@@ -421,6 +446,7 @@ function pintarBolsa(){
   c.textContent = E.bolsa.length;
   c.dataset.empty = String(!E.bolsa.length);
   $('#checkout').disabled = !E.bolsa.length;
+  $('#bagTotal').textContent = soles(totalBolsa());
 }
 
 $('#drawerBody').addEventListener('click', e => {
@@ -447,6 +473,8 @@ $('#addCart').addEventListener('click', () => {
     id: 'm' + Date.now(),
     nombre: E.etiqueta.nombre || f.nombre,
     ml: E.volumen.ml,
+    presentacion: E.presentacion,
+    precio: PRESENTACIONES[E.presentacion].precio,
     color: f.color,
     notas: `Mezcla: ${f.filas.map(r => `${r.ing.nombre} ${r.pct}%`).join(' · ')}`
       + (E.extra.length ? ` · Extras independientes: ${E.extra.map(id => ing(id).nombre).join(' y ')}` : ''),
@@ -470,7 +498,9 @@ function resumenPedido(nombre, telefono){
     `Nombre: ${nombre}`,
     telefono ? `Teléfono: ${telefono}` : null,
     '',
-    ...E.bolsa.map(i => `• ${i.nombre} — ${i.ml} ml\n   ${i.notas}`)
+    ...E.bolsa.map(i => `• ${i.nombre} — ${productoBolsa(i).nombre} — ${i.ml} ml — ${soles(precioBolsa(i))}\n   ${i.notas}`),
+    '',
+    `Total: ${soles(totalBolsa())}`
   ].filter(l => l !== null);
   return lineas.join('\n');
 }
@@ -543,6 +573,7 @@ $('#checkout').addEventListener('click', async () => {
 });
 
 $('#restart').addEventListener('click', () => {
+  E.presentacion = null;
   E.principal = []; E.extra = [];
   E.volumen = { ml:50, mult:1 };
   E.etiqueta = { nombre:'', creador:'', dedicatoria:'' };
@@ -599,12 +630,26 @@ document.addEventListener('click', e => {
 
 $$('.gender').forEach(b => b.addEventListener('click', () => {
   E.genero = b.dataset.gender;
+  E.principal = E.principal.filter(id => ing(id).para.includes(E.genero));
+  E.extra = E.extra.filter(id => ing(id).para.includes(E.genero));
+  $('#presentationWho').textContent = E.genero === 'hombre' ? 'Hombre' : 'Mujer';
+  ir('presentacion');
+}));
+
+$$('[data-presentation]').forEach(b => b.addEventListener('click', () => {
+  E.presentacion = b.dataset.presentation;
+  if (!esKit()) E.extra = [];
   pintarGrid1();
   ir('paso1');
 }));
 
 $('#next1').addEventListener('click', () => {
   if (!E.principal.length) return;
+  if (!esKit()){
+    E.extra = [];
+    ir('paso3');
+    return;
+  }
   E.extra = E.extra.filter(id => !E.principal.includes(id));
   pintarGrid2();
   ir('paso2');
