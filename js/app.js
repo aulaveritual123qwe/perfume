@@ -31,17 +31,19 @@ const PRESENTACIONES = {
 };
 const soles = valor => `S/${valor.toFixed(2)}`;
 const esKit = () => E.presentacion === 'kit';
-const productoBolsa = i => PRESENTACIONES[i.presentacion] || PRESENTACIONES.kit;
-const precioBolsa = i => Number.isFinite(i.precio) ? i.precio : productoBolsa(i).precio;
-const totalBolsa = () => E.bolsa.reduce((total, i) => total + precioBolsa(i), 0);
+const productoBolsa = i => PRESENTACIONES[i.presentacion];
+const precioBolsa = i => productoBolsa(i) ? (Number.isFinite(i.precio) ? i.precio : productoBolsa(i).precio) : null;
+const totalBolsa = () => E.bolsa.reduce((total, i) => total + (precioBolsa(i) ?? 0), 0);
+const textoPrecioBolsa = i => precioBolsa(i) === null ? 'Precio por confirmar' : soles(precioBolsa(i));
+const textoTotalBolsa = () => E.bolsa.some(i => precioBolsa(i) === null)
+  ? (E.bolsa.some(i => precioBolsa(i) !== null) ? `${soles(totalBolsa())} + productos por cotizar` : 'Por confirmar')
+  : soles(totalBolsa());
 
 /* ── destino de los pedidos ──────────────────────────────────────
-   WHATSAPP_NUMERO: sólo dígitos con código de país, sin "+" ni espacios
-   (ej. "51999888777"). Déjalo vacío hasta tenerlo — ese botón queda
-   inactivo mientras tanto; el correo funciona igual, en automático. */
-const WHATSAPP_NUMERO = '';
+   WHATSAPP_NUMERO: sólo dígitos con código de país, sin "+" ni espacios. */
+const WHATSAPP_NUMERO = '51940426480';
 const CORREO_PEDIDOS = 'mantaro.lab@gmail.com';
-const WEB3FORMS_KEY = '6e164cac-7f10-4c0c-b1d9-47e3de85e0ac';
+const WEB3FORMS_KEY = '4f042b85-ab4c-438f-b12a-c6596e65e6ec';
 
 const FAM_ADJ = {
   dulce:'dulce', floral:'floral', citrico:'cítrica', especia:'especiada',
@@ -284,6 +286,51 @@ function pintarGrid2(){
   }).join('');
 }
 
+
+function pintarInfoIngredientes(){
+  const cont = $('#ingredientInfoGrid');
+  if (!cont) return;
+  const lista = INGREDIENTES.filter(i => !i.extra);
+  cont.innerHTML = lista.map(i => `
+    <article class="ingredient-note" style="--c:${i.color}">
+      <span class="ingredient-dot"></span>
+      <h3>${i.nombre}</h3>
+      <p class="ingredient-meta">${CAPA_LABEL[i.capa]} · ${i.sub}</p>
+      <p>${i.nota}</p>
+    </article>`).join('');
+}
+
+function irASeccion(id){
+  const mover = () => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - 86;
+    window.scrollTo({ top, behavior: LENTO ? 'auto' : 'smooth' });
+  };
+  if (E.pantalla !== 'home'){
+    ir('home');
+    setTimeout(mover, LENTO ? 80 : 760);
+    return;
+  }
+  mover();
+}
+
+function agregarPerfumeListo(nombre){
+  const es31 = nombre === 'MANTARO 31';
+  E.bolsa.push({
+    id: 'ready' + Date.now(),
+    nombre,
+    ml: 50,
+    color: es31 ? '#b9ae82' : '#b996aa',
+    notas: es31
+      ? 'Perfume listo: fuerza sobria, profunda y elegante.'
+      : 'Perfume listo: elegancia delicada, íntima y contemporánea.'
+  });
+  guardar.poner('mantaro.bolsa', E.bolsa);
+  pintarBolsa();
+  abrirBolsa();
+  avisar(`${nombre} está listo para solicitar.`);
+}
 /* ══════════ SELECCIÓN ══════════ */
 
 function sacudir(card){
@@ -347,15 +394,11 @@ function pintarFinal(){
   const nombrePersonal = E.etiqueta.nombre || f.nombre;
   $('#finalName').textContent = nombrePersonal;
   $('#finalDesc').textContent = f.texto;
-  $('#finalFormula').innerHTML = f.filas.map((r, k) => `
-    <li class="f-row" style="--c:${r.ing.color}">
-      <span class="f-name">${r.ing.nombre}</span>
-      <span class="f-pct">${r.pct}%</span>
-      <span class="f-bar"><i style="--bd:${(k * .09 + .25).toFixed(2)}s"></i></span>
+  $('#finalBlend').innerHTML = f.filas.map((r, k) => `
+    <li class="blend-row" style="--c:${r.ing.color};--bd:${(k * .08 + .18).toFixed(2)}s">
+      <span class="blend-name">${r.ing.nombre}</span>
+      <span class="blend-line"><i></i></span>
     </li>`).join('');
-  requestAnimationFrame(() => {
-    $$('#finalFormula .f-bar i').forEach((el, k) => el.style.width = f.filas[k].pct + '%');
-  });
   $('#finalTraits').innerHTML = f.caracter.map((t, k) =>
     `<span class="trait" style="animation-delay:${(k * .07 + .2).toFixed(2)}s">${t}</span>`).join('');
   const extras = esKit() ? E.extra.map(ing) : [];
@@ -426,17 +469,23 @@ $('#personalForm').addEventListener('submit', e => {
 
 /* ══════════ BOLSA ══════════ */
 
+function limpiarNotas(notas){
+  return String(notas || '')
+    .replace(/\s+\d+%/g, '')
+    .replace(/^Mezcla:/, 'Mezcla principal:');
+}
+
 function pintarBolsa(){
   const cuerpo = $('#drawerBody');
   cuerpo.innerHTML = E.bolsa.length
     ? E.bolsa.map(i => `
       <div class="bag-item">
-        <span class="bag-thumb" style="--c1:${Flacon.aclarar(i.color,.3)};--c2:${Flacon.aclarar(i.color,-.42)}"></span>
+        <span class="bag-thumb"><img src="img/${productoBolsa(i)?.foto || 'caja.PNG'}" alt="${productoBolsa(i)?.nombre || 'Caja MANTARO'}"></span>
         <span>
           <span class="bi-name">${i.nombre}</span>
-          <span class="bi-meta">${productoBolsa(i).nombre} · ${i.ml} ml</span>
-          <span class="bi-price">${soles(precioBolsa(i))}</span>
-          <span class="bi-notes">${i.notas}</span>
+          <span class="bi-meta">${productoBolsa(i) ? productoBolsa(i).nombre + ' · ' : ''}${i.ml} ml</span>
+          <span class="bi-price">${textoPrecioBolsa(i)}</span>
+          <span class="bi-notes">${limpiarNotas(i.notas)}</span>
         </span>
         <span class="bi-right"><button class="bi-rm" data-rm="${i.id}">Quitar</button></span>
       </div>`).join('')
@@ -446,7 +495,7 @@ function pintarBolsa(){
   c.textContent = E.bolsa.length;
   c.dataset.empty = String(!E.bolsa.length);
   $('#checkout').disabled = !E.bolsa.length;
-  $('#bagTotal').textContent = soles(totalBolsa());
+  $('#bagTotal').textContent = textoTotalBolsa();
 }
 
 $('#drawerBody').addEventListener('click', e => {
@@ -476,7 +525,7 @@ $('#addCart').addEventListener('click', () => {
     presentacion: E.presentacion,
     precio: PRESENTACIONES[E.presentacion].precio,
     color: f.color,
-    notas: `Mezcla: ${f.filas.map(r => `${r.ing.nombre} ${r.pct}%`).join(' · ')}`
+    notas: `Mezcla principal: ${f.filas.map(r => r.ing.nombre).join(' · ')}`
       + (E.extra.length ? ` · Extras independientes: ${E.extra.map(id => ing(id).nombre).join(' y ')}` : ''),
     creador: E.etiqueta.creador,
     dedicatoria: E.etiqueta.dedicatoria,
@@ -498,9 +547,14 @@ function resumenPedido(nombre, telefono){
     `Nombre: ${nombre}`,
     telefono ? `Teléfono: ${telefono}` : null,
     '',
-    ...E.bolsa.map(i => `• ${i.nombre} — ${productoBolsa(i).nombre} — ${i.ml} ml — ${soles(precioBolsa(i))}\n   ${i.notas}`),
+    ...E.bolsa.flatMap(i => [
+      `• ${i.nombre} — ${productoBolsa(i) ? productoBolsa(i).nombre + ' — ' : ''}${i.ml} ml — ${textoPrecioBolsa(i)}`,
+      `   ${limpiarNotas(i.notas)}`,
+      i.creador ? `   Creado por: ${i.creador}` : null,
+      i.dedicatoria ? `   Dedicatoria: ${i.dedicatoria}` : null
+    ]).filter(l => l !== null),
     '',
-    `Total: ${soles(totalBolsa())}`
+    `Total: ${textoTotalBolsa()}`
   ].filter(l => l !== null);
   return lineas.join('\n');
 }
@@ -547,14 +601,7 @@ $('#checkout').addEventListener('click', async () => {
   try {
     await enviarPorCorreo(nombre, telefono, resumen);
 
-    /* whatsapp: abre el chat con el mensaje redactado — WhatsApp exige
-       que sea el propio visitante quien lo envíe, ningún sitio puede
-       mandarlo por él sin la API oficial de Meta */
-    if (WHATSAPP_NUMERO){
-      window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(resumen)}`, '_blank', 'noopener');
-    }
-
-    avisar(`Gracias, ${nombre.split(' ')[0]} — tu pedido ya llegó a MANTARO`);
+    avisar(`Gracias, ${nombre.split(' ')[0]} — tu pedido fue enviado a MANTARO`);
     E.bolsa = [];
     guardar.poner('mantaro.bolsa', E.bolsa);
     pintarBolsa();
@@ -616,16 +663,24 @@ function avisar(txt){
 /* ══════════ BOTONES DE NAVEGACIÓN ══════════ */
 
 document.addEventListener('click', e => {
+  const scrollTarget = e.target.closest('[data-scroll]');
+  if (scrollTarget){
+    e.preventDefault();
+    irASeccion(scrollTarget.dataset.scroll);
+    return;
+  }
+
+  const ready = e.target.closest('[data-ready]');
+  if (ready){
+    e.preventDefault();
+    agregarPerfumeListo(ready.dataset.ready);
+    return;
+  }
+
   const b = e.target.closest('[data-go]');
   if (!b) return;
   e.preventDefault();
-  const destino = b.dataset.go;
-  if (destino === 'ingredientes'){
-    ir('home');
-    setTimeout(() => $('#ingredientes').scrollIntoView({ behavior:'smooth', block:'start' }), 60);
-    return;
-  }
-  ir(destino);
+  ir(b.dataset.go);
 });
 
 $$('.gender').forEach(b => b.addEventListener('click', () => {
@@ -712,6 +767,7 @@ window.addEventListener('scroll', () => {
   });
 
   pintarBolsa();
+  pintarInfoIngredientes();
   pintarGrid1();
   refrescarFrasco();
   actualizarEtiqueta();
@@ -719,6 +775,8 @@ window.addEventListener('scroll', () => {
 
   $$('.reveal').forEach(el => observador.observe(el));
   observador.observe($('.inspira'));
+  const info = $('.ingredient-info'); if (info) observador.observe(info);
+  $$('.ready-perfumes').forEach(el => observador.observe(el));
 
   /* levantar la cortina */
   setTimeout(() => {
