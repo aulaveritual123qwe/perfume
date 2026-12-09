@@ -1285,3 +1285,6 @@ body.ready .curtain{ transform:translateY(-101%); visibility:hidden; }
   .card{ clip-path:none; }
   .inspira-reel .slab{ clip-path:none; }
 }
+
+/* oculta el aviso "Powered by Netlify" que inserta el hosting */
+#nl-badge-frame{ display:none !important; }
