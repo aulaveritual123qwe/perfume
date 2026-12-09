@@ -444,7 +444,8 @@ camposEtiqueta.forEach(([campo, contador, destino, respaldo, mayus]) => {
   el.addEventListener('input', e => {
     $(`#${contador}`).textContent = e.target.value.length;
     const txt = e.target.value.trim();
-    $(`#${destino}`).textContent = txt ? (mayus ? txt.toUpperCase() : txt) : respaldo;
+    const destinoEl = $(`#${destino}`);
+    if (destinoEl) destinoEl.textContent = txt ? (mayus ? txt.toUpperCase() : txt) : respaldo;
     e.target.classList.remove('field-error');
   });
 });
