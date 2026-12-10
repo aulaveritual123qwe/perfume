@@ -430,13 +430,16 @@ function actualizarEtiqueta(){
 
   const valDed = $('#fragDedication') ? $('#fragDedication').value.trim() : '';
   const elDed = $('#labelDedication');
-  if (elDed) elDed.textContent = valDed || E.etiqueta.dedicatoria || 'datos de tu preferencia';
+  const txtDed = valDed || E.etiqueta.dedicatoria || '';
+  if (elDed) elDed.textContent = txtDed;
+  const filaDed = $('#labelDedicationRow');
+  if (filaDed) filaDed.hidden = !txtDed;
 }
 
 const camposEtiqueta = [
   ['fragName','fragCount','labelName','NOMBRE DE TU FRAGANCIA', true],
   ['fragCreator','creatorCount','labelCreator','Tu nombre (opcional)', false],
-  ['fragDedication','dedicationCount','labelDedication','datos de tu preferencia', false]
+  ['fragDedication','dedicationCount','labelDedication','', false]
 ];
 camposEtiqueta.forEach(([campo, contador, destino, respaldo, mayus]) => {
   const el = $(`#${campo}`);
@@ -446,6 +449,9 @@ camposEtiqueta.forEach(([campo, contador, destino, respaldo, mayus]) => {
     const txt = e.target.value.trim();
     const destinoEl = $(`#${destino}`);
     if (destinoEl) destinoEl.textContent = txt ? (mayus ? txt.toUpperCase() : txt) : respaldo;
+    // renglones opcionales (dedicatoria): solo se muestran si escribieron algo
+    const fila = destinoEl && destinoEl.closest('[data-opcional]');
+    if (fila) fila.hidden = !txt;
     e.target.classList.remove('field-error');
   });
 });
