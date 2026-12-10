@@ -734,7 +734,7 @@ body.ready .curtain{ transform:translateY(-101%); visibility:hidden; }
   flex:1; color:#2c241c; word-break:break-word;
 }
 .lc-dedication[hidden]{ display:none; }
-.lc-dedication .lc-value{ text-align:center; font-style:italic; }
+.lc-dedication .lc-value{ font-style:italic; }
 .lc-foot{
   border-bottom:none;
   font-size:clamp(9.5px,.85vw,11.5px); text-align:center;
