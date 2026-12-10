@@ -321,6 +321,7 @@ function agregarPerfumeListo(nombre){
     id: 'ready' + Date.now(),
     nombre,
     ml: 50,
+    genero: es31 ? 'hombre' : 'mujer',
     color: es31 ? '#b9ae82' : '#b996aa',
     notas: es31
       ? 'Perfume listo: fuerza sobria, profunda y elegante.'
@@ -530,6 +531,7 @@ $('#addCart').addEventListener('click', () => {
     nombre: E.etiqueta.nombre || f.nombre,
     ml: E.volumen.ml,
     presentacion: E.presentacion,
+    genero: E.genero,
     precio: PRESENTACIONES[E.presentacion].precio,
     color: f.color,
     notas: `Mezcla principal: ${f.filas.map(r => r.ing.nombre).join(' · ')}`
@@ -556,6 +558,7 @@ function resumenPedido(nombre, telefono){
     '',
     ...E.bolsa.flatMap(i => [
       `• ${i.nombre} — ${productoBolsa(i) ? productoBolsa(i).nombre + ' — ' : ''}${i.ml} ml — ${textoPrecioBolsa(i)}`,
+      i.genero ? `   Para: ${i.genero === 'hombre' ? 'Hombre' : 'Mujer'}` : null,
       `   ${limpiarNotas(i.notas)}`,
       i.creador ? `   Creado por: ${i.creador}` : null,
       i.dedicatoria ? `   Dedicatoria: ${i.dedicatoria}` : null
